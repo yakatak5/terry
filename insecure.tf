@@ -1,5 +1,6 @@
 resource "aws_s3_bucket" "public_bucket" {
-  bucket = "insecure-public-bucket-${random_id.bucket_suffix.hex}"
+  bucket = "insecure-public-bucket-${random_id.
+bucket_suffix.hex}"
 }
 
 resource "random_id" "bucket_suffix" {
@@ -9,10 +10,10 @@ resource "random_id" "bucket_suffix" {
 resource "aws_s3_bucket_public_access_block" "public_bucket" {
   bucket = aws_s3_bucket.public_bucket.id
 
-  block_public_acls       = false
-  block_public_policy     = false
-  ignore_public_acls      = false
-  restrict_public_buckets = false
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
 }
 
 resource "aws_s3_bucket_policy" "public_bucket" {
@@ -20,7 +21,7 @@ resource "aws_s3_bucket_policy" "public_bucket" {
 
   policy = jsonencode({
     Version = "2012-10-17"
-    Statement = [{
+    Statement = [{[
       Sid       = "PublicReadGetObject"
       Effect    = "Allow"
       Principal = "*"
