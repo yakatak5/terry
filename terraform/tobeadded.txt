@@ -1,0 +1,28 @@
+resource "aws_cloudwatch_event_bus" "security_hub_bus" {
+  name = "security-hub-eventbridge"
+}
+
+resource "aws_cloudwatch_event_rule" "security_hub_rule" {
+  name           = "security-hub-findings-rule"
+  description    = "Event rule to trigger agent for Security Hub findings "
+  event_bus_name = aws_cloudwatch_event_bus.security_hub_bus.name
+  
+  event_pattern = jsonencode({
+    source        = ["aws.securityhub"]
+    detail-type   = ["Security Hub Findings - Imported"]
+    detail = {
+      findings = {
+        Severity = {
+          Label = ["CRITICAL"]
+        }
+      }
+    }
+  })
+}
+
+resource "aws_cloudwatch_event_target" "lambda_target" {
+  rule           = aws_cloudwatch_event_rule.security_hub_rule.name
+  event_bus_name = aws_cloudwatch_event_bus.security_hub_bus.name
+  arn            = aws_lambda_function.security_hub_processor.arn
+}
+

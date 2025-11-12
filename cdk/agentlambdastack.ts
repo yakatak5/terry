@@ -56,13 +56,19 @@ export class AgentLambdaStack extends cdk.Stack {
       removalPolicy: cdk.RemovalPolicy.DESTROY,
     });
 
-    const packagingDirectory = path.join(__dirname, 'packaging');
-    const zipDependencies = path.join(packagingDirectory, 'dependencies.zip');
-    const zipApp = path.join(packagingDirectory, 'app.zip');
-
-    // Create a lambda layer with dependencies
+    // Create a lambda layer with dependencies using CDK bundling
     const dependenciesLayer = new lambda.LayerVersion(this, 'DependenciesLayer', {
-      code: lambda.Code.fromAsset(zipDependencies),
+      code: lambda.Code.fromAsset(path.join(__dirname, 'layer-source'), {
+        bundling: {
+          image: lambda.Runtime.PYTHON_3_11.bundlingImage,
+          platform: 'linux/arm64',
+          command: [
+            'bash',
+            '-c',
+            'pip install -r requirements.txt -t /asset-output/python && cp -r /asset-input/. /asset-output/python/',
+          ],
+        },
+      }),
       compatibleRuntimes: [lambda.Runtime.PYTHON_3_11],
       description: 'Dependencies needed for agent-based lambda',
     });
@@ -72,7 +78,7 @@ export class AgentLambdaStack extends cdk.Stack {
       runtime: lambda.Runtime.PYTHON_3_11,
       functionName: 'security-hub-processor',
       handler: 'lambda_function.lambda_handler',
-      code: lambda.Code.fromAsset(zipApp),
+      code: lambda.Code.fromAsset(path.join(__dirname, 'lambda-source')),
       timeout: Duration.minutes(5),
       memorySize: 512,
       layers: [dependenciesLayer],
@@ -82,7 +88,7 @@ export class AgentLambdaStack extends cdk.Stack {
       environment: {
         LOG_LEVEL: 'INFO',
         BYPASS_TOOL_CONSENT: 'true',
-        PYTHON_REPL_PERSISTENCE_DIR: '/tmp/repl_state'
+        PYTHON_REPL_PERSISTENCE_DIR: '/tmp/repl_state',
       },
     });
   }

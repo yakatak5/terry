@@ -49,33 +49,50 @@ resource "aws_secretsmanager_secret_version" "github_token" {
   secret_string = var.github_token
 }
 
-resource "aws_s3_bucket" "lambda_bucket" {
-  bucket = "terry-lambda-deployment-${data.aws_caller_identity.current.account_id}"
-}
-
-resource "aws_s3_object" "lambda_package" {
-  bucket = aws_s3_bucket.lambda_bucket.id
-  key    = "lambda_function.zip"
-  source = "lambda_function.zip"
-  etag   = filemd5("lambda_function.zip")
-}
-
 data "aws_caller_identity" "current" {}
 
+data "aws_region" "current" {}
+
+resource "aws_ecr_repository" "lambda_repo" {
+  name                 = "terry-lambda"
+  image_tag_mutability = "MUTABLE"
+
+  image_scanning_configuration {
+    scan_on_push = true
+  }
+}
+
+resource "null_resource" "docker_build_push" {
+  triggers = {
+    dockerfile_hash = filemd5("${path.module}/Dockerfile")
+    lambda_code_hash = filemd5("${path.module}/lambda_function.py")
+    requirements_hash = filemd5("${path.module}/requirements.txt")
+  }
+
+  provisioner "local-exec" {
+    command = <<-EOT
+      aws ecr get-login-password --region ${data.aws_region.current.name} | docker login --username AWS --password-stdin ${data.aws_caller_identity.current.account_id}.dkr.ecr.${data.aws_region.current.name}.amazonaws.com
+      docker build --platform linux/amd64 -t ${aws_ecr_repository.lambda_repo.repository_url}:latest .
+      docker push ${aws_ecr_repository.lambda_repo.repository_url}:latest
+    EOT
+  }
+
+  depends_on = [aws_ecr_repository.lambda_repo]
+}
+
 resource "aws_lambda_function" "security_hub_processor" {
-  s3_bucket        = aws_s3_bucket.lambda_bucket.id
-  s3_key           = aws_s3_object.lambda_package.key
-  function_name    = "security-hub-processor"
-  role             = aws_iam_role.lambda_role.arn
-  handler          = "lambda_function.lambda_handler"
-  runtime          = "python3.11"
-  timeout          = 300
-  memory_size      = 512
-  source_code_hash = filebase64sha256("lambda_function.zip")
+  function_name = "security-hub-processor"
+  role          = aws_iam_role.lambda_role.arn
+  package_type  = "Image"
+  image_uri     = "${aws_ecr_repository.lambda_repo.repository_url}:latest"
+  timeout       = 300
+  memory_size   = 512
 
   environment {
     variables = {
       LOG_LEVEL = "INFO"
     }
   }
+
+  depends_on = [null_resource.docker_build_push]
 }
