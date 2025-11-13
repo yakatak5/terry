@@ -1,12 +1,12 @@
 resource "aws_security_group" "insecure_sg" {
   name        = "web-server-sg"
-  description = "Insecure security group open to the internet"
+  description = "Security group with restricted SSH access"
 
   ingress {
     from_port   = 22
     to_port     = 22
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = ["10.0.0.0/16"]  # Restrict SSH access to specific IP range
   }
 
   egress {
@@ -17,7 +17,7 @@ resource "aws_security_group" "insecure_sg" {
   }
 
   tags = {
-    Name = "insecure-sg-testing-terry"
+    Name = "secure-sg-testing-terry"
   }
 }
 
