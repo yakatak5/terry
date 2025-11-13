@@ -8,9 +8,8 @@ resource "aws_dynamodb_table" "test_terry_table" {
     type = "S"
   }
 
-  # INSECURE: Deletion protection is disabled (or omitted)
-  # This will trigger DynamoDB.6 Security Hub finding
-  deletion_protection_enabled = false
+  # FIXED: Enabled deletion protection to prevent accidental deletion
+  deletion_protection_enabled = true
 
   # Optional: Point-in-time recovery (for DynamoDB.2)
   point_in_time_recovery {
