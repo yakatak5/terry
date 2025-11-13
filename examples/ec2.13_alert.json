@@ -1,0 +1,131 @@
+{
+  "version": "0",
+  "id": "c3f4a1b2-9876-5432-abcd-ef1234567890",
+  "detail-type": "Security Hub Findings - Imported",
+  "source": "aws.securityhub",
+  "account": "123456789012",
+  "time": "2025-11-13T14:09:18Z",
+  "region": "us-east-1",
+  "resources": [
+    "arn:aws:securityhub:us-east-1:123456789012:subscription/aws-foundational-security-best-practices/v/1.0.0/EC2.13/finding/c3f4a1b2-9876-5432-abcd-ef1234567890"
+  ],
+  "detail": {
+    "findings": [
+      {
+        "SchemaVersion": "2018-10-08",
+        "Id": "arn:aws:securityhub:us-east-1:123456789012:subscription/aws-foundational-security-best-practices/v/1.0.0/EC2.13/finding/c3f4a1b2-9876-5432-abcd-ef1234567890",
+        "ProductArn": "arn:aws:securityhub:us-east-1::product/aws/securityhub",
+        "ProductName": "Security Hub",
+        "CompanyName": "AWS",
+        "Region": "us-east-1",
+        "GeneratorId": "aws-foundational-security-best-practices/v/1.0.0/EC2.13",
+        "AwsAccountId": "123456789012",
+        "Types": [
+          "Software and Configuration Checks/Industry and Regulatory Standards/AWS-Foundational-Security-Best-Practices"
+        ],
+        "FirstObservedAt": "2025-11-13T14:09:18.123Z",
+        "LastObservedAt": "2025-11-13T14:09:18.123Z",
+        "CreatedAt": "2025-11-13T14:09:18.123Z",
+        "UpdatedAt": "2025-11-13T14:09:18.123Z",
+        "Severity": {
+          "Label": "HIGH",
+          "Normalized": 70,
+          "Original": "HIGH"
+        },
+        "Title": "EC2.13 Security groups should not allow ingress from 0.0.0.0/0 or ::/0 to port 22",
+        "Description": "This control checks whether security groups allow unrestricted incoming traffic on port 22 (SSH). The control fails if a security group allows unrestricted incoming traffic on port 22 from 0.0.0.0/0 or ::/0.",
+        "Remediation": {
+          "Recommendation": {
+            "Text": "For information about restricting security group rules, see Authorize inbound traffic for your Linux instances in the Amazon EC2 User Guide for Linux Instances.",
+            "Url": "docs.aws.amazon.com/AWSEC2/latest/UserGuide/authorizing-access-to-an-instance.html"
+          }
+        },
+        "ProductFields": {
+          "StandardsArn": "arn:aws:securityhub:::standards/aws-foundational-security-best-practices/v/1.0.0",
+          "StandardsSubscriptionArn": "arn:aws:securityhub:us-east-1:123456789012:subscription/aws-foundational-security-best-practices/v/1.0.0",
+          "ControlId": "EC2.13",
+          "RecommendationUrl": "docs.aws.amazon.com/console/securityhub/EC2.13/remediation",
+          "RelatedAWSResources:0/name": "securityhub-restricted-ssh",
+          "RelatedAWSResources:0/type": "AWS::Config::ConfigRule",
+          "StandardsControlArn": "arn:aws:securityhub:us-east-1:123456789012:control/aws-foundational-security-best-practices/v/1.0.0/EC2.13",
+          "aws/securityhub/ProductName": "Security Hub",
+          "aws/securityhub/CompanyName": "AWS",
+          "Resources:0/Id": "arn:aws:ec2:us-east-1:123456789012:security-group/sg-0a1b2c3d4e5f6g7h8",
+          "aws/securityhub/FindingId": "arn:aws:securityhub:us-east-1::product/aws/securityhub/arn:aws:securityhub:us-east-1:123456789012:subscription/aws-foundational-security-best-practices/v/1.0.0/EC2.13/finding/c3f4a1b2-9876-5432-abcd-ef1234567890"
+        },
+        "Resources": [
+          {
+            "Type": "AwsEc2SecurityGroup",
+            "Id": "arn:aws:ec2:us-east-1:123456789012:security-group/sg-0a1b2c3d4e5f6g7h8",
+            "Partition": "aws",
+            "Region": "us-east-1",
+            "Details": {
+              "AwsEc2SecurityGroup": {
+                "GroupName": "web-server-sg",
+                "GroupId": "sg-0a1b2c3d4e5f6g7h8",
+                "OwnerId": "123456789012",
+                "VpcId": "vpc-12345678",
+                "IpPermissions": [
+                  {
+                    "IpProtocol": "tcp",
+                    "FromPort": 22,
+                    "ToPort": 22,
+                    "IpRanges": [
+                      {
+                        "CidrIp": "0.0.0.0/0"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "Type": "AwsEc2Instance",
+            "Id": "arn:aws:ec2:us-east-1:123456789012:instance/i-0abcd1234efgh5678",
+            "Partition": "aws",
+            "Region": "us-east-1",
+            "Tags": {
+              "Name": "testing-terry"
+            },
+            "Details": {
+              "AwsEc2Instance": {
+                "Type": "t3.medium",
+                "ImageId": "ami-0c55b159cbfafe1f0",
+                "IpV4Addresses": [
+                  "54.123.45.67"
+                ],
+                "VpcId": "vpc-12345678",
+                "SubnetId": "subnet-12345678",
+                "LaunchedAt": "2025-11-10T10:30:00.000Z"
+              }
+            }
+          }
+        ],
+        "Compliance": {
+          "Status": "FAILED",
+          "StatusReasons": [
+            {
+              "ReasonCode": "SECURITY_GROUP_UNRESTRICTED_SSH",
+              "Description": "Security group sg-0a1b2c3d4e5f6g7h8 allows unrestricted SSH access from 0.0.0.0/0 on port 22."
+            }
+          ]
+        },
+        "WorkflowState": "NEW",
+        "Workflow": {
+          "Status": "NEW"
+        },
+        "RecordState": "ACTIVE",
+        "FindingProviderFields": {
+          "Severity": {
+            "Label": "HIGH",
+            "Original": "HIGH"
+          },
+          "Types": [
+            "Software and Configuration Checks/Industry and Regulatory Standards/AWS-Foundational-Security-Best-Practices"
+          ]
+        }
+      }
+    ]
+  }
+}
