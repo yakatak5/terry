@@ -1,5 +1,5 @@
 resource "aws_s3_bucket" "public_bucket" {
-  bucket = "insecure-public-bucket-${random_id.bucket_suffix.hex}"
+  bucket = "insecure-public-bucket-testing-terry"
 }
 
 resource "random_id" "bucket_suffix" {
